@@ -6,6 +6,7 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.components.PathMacroManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
@@ -57,8 +58,9 @@ class YsortAction : AnAction() {
 
     private fun runYsort(project: Project, file: VirtualFile) {
         val settings = YsortSettings.getInstance()
-        val executablePath = resolvePlaceholders(settings.ysortExecutablePath, project)
-        val configPath = resolvePlaceholders(settings.ysortConfigPath, project)
+        val macroManager = PathMacroManager.getInstance(project)
+        val executablePath = macroManager.expandPath(settings.ysortExecutablePath)
+        val configPath = macroManager.expandPath(settings.ysortConfigPath)
         val filePath = file.path
 
         val command = mutableListOf(executablePath, "-i")
@@ -103,16 +105,6 @@ class YsortAction : AnAction() {
                 )
             }
         }
-    }
-
-    private fun resolvePlaceholders(path: String, project: Project): String {
-        var resolved = path
-        resolved = resolved.replace("\$USER_HOME\$", System.getProperty("user.home"))
-        val projectBasePath = project.basePath
-        if (projectBasePath != null) {
-            resolved = resolved.replace("\$PROJECT_DIR\$", projectBasePath)
-        }
-        return resolved
     }
 
     private fun isYamlFile(file: VirtualFile): Boolean {

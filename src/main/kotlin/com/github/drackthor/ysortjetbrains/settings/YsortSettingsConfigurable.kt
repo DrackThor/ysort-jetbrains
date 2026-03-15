@@ -6,8 +6,7 @@ import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.FormBuilder
-import java.io.BufferedReader
-import java.io.InputStreamReader
+import java.io.File
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -23,20 +22,20 @@ class YsortSettingsConfigurable : Configurable {
     override fun createComponent(): JComponent {
         val execField = TextFieldWithBrowseButton().apply {
             addBrowseFolderListener(
-                MyBundle.message("settings.executable.browseTitle"),
-                MyBundle.message("settings.executable.browseDescription"),
                 null,
-                FileChooserDescriptorFactory.createSingleFileDescriptor()
+                FileChooserDescriptorFactory.singleFile()
+                    .withTitle(MyBundle.message("settings.executable.browseTitle"))
+                    .withDescription(MyBundle.message("settings.executable.browseDescription"))
             )
         }
         executablePathField = execField
 
         val configField = TextFieldWithBrowseButton().apply {
             addBrowseFolderListener(
-                MyBundle.message("settings.config.browseTitle"),
-                MyBundle.message("settings.config.browseDescription"),
                 null,
-                FileChooserDescriptorFactory.createSingleFileDescriptor()
+                FileChooserDescriptorFactory.singleFile()
+                    .withTitle(MyBundle.message("settings.config.browseTitle"))
+                    .withDescription(MyBundle.message("settings.config.browseDescription"))
             )
         }
         configPathField = configField
@@ -88,19 +87,12 @@ class YsortSettingsConfigurable : Configurable {
     }
 
     private fun detectYsortPath(): String? {
-        return try {
-            val command = if (System.getProperty("os.name").lowercase().contains("win")) {
-                arrayOf("cmd", "/c", "where", "ysort")
-            } else {
-                arrayOf("/bin/sh", "-c", "which ysort")
-            }
-            val process = Runtime.getRuntime().exec(command)
-            val reader = BufferedReader(InputStreamReader(process.inputStream))
-            val path = reader.readLine()?.trim()
-            process.waitFor()
-            if (process.exitValue() == 0 && !path.isNullOrBlank()) path else null
-        } catch (_: Exception) {
-            null
-        }
+        val pathEnv = System.getenv("PATH") ?: return null
+        val separator = File.pathSeparator
+        return pathEnv.split(separator)
+            .asSequence()
+            .map { File(it, "ysort") }
+            .firstOrNull { it.exists() && it.canExecute() }
+            ?.canonicalPath
     }
 }
