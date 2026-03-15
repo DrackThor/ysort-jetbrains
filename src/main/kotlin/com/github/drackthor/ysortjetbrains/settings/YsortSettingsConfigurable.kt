@@ -3,6 +3,7 @@ package com.github.drackthor.ysortjetbrains.settings
 import com.github.drackthor.ysortjetbrains.MyBundle
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.options.Configurable
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.FormBuilder
@@ -45,6 +46,11 @@ class YsortSettingsConfigurable : Configurable {
                 val detected = detectYsortPath()
                 if (detected != null) {
                     execField.text = detected
+                } else {
+                    Messages.showWarningDialog(
+                        MyBundle.message("settings.detectNotFound"),
+                        MyBundle.message("settings.displayName")
+                    )
                 }
             }
         }

@@ -6,14 +6,17 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PathMacroManager
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 
 class YsortAction : AnAction() {
@@ -63,7 +66,20 @@ class YsortAction : AnAction() {
         val configPath = macroManager.expandPath(settings.ysortConfigPath)
         val filePath = file.path
 
-        val command = mutableListOf(executablePath, "-i")
+        val resolvedExecutable = resolveExecutable(executablePath)
+        if (resolvedExecutable == null) {
+            log.warn("ysort executable not found: $executablePath")
+            ApplicationManager.getApplication().invokeLater {
+                Messages.showErrorDialog(
+                    project,
+                    MyBundle.message("action.error.notFound", executablePath),
+                    MyBundle.message("action.error.title")
+                )
+            }
+            return
+        }
+
+        val command = mutableListOf(resolvedExecutable, "-i")
 
         if (configPath.isNotBlank()) {
             command.add("-c")
@@ -87,8 +103,8 @@ class YsortAction : AnAction() {
 
             if (exitCode != 0) {
                 log.warn("ysort exited with code $exitCode for file ${file.name}: $output")
-                com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
-                    com.intellij.openapi.ui.Messages.showErrorDialog(
+                ApplicationManager.getApplication().invokeLater {
+                    Messages.showErrorDialog(
                         project,
                         MyBundle.message("action.error.detail", file.name, output),
                         MyBundle.message("action.error.title")
@@ -97,14 +113,29 @@ class YsortAction : AnAction() {
             }
         } catch (e: Exception) {
             log.error("Failed to run ysort on ${file.name}", e)
-            com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
-                com.intellij.openapi.ui.Messages.showErrorDialog(
+            ApplicationManager.getApplication().invokeLater {
+                Messages.showErrorDialog(
                     project,
                     MyBundle.message("action.error.execution", e.message ?: "Unknown error"),
                     MyBundle.message("action.error.title")
                 )
             }
         }
+    }
+
+    private fun resolveExecutable(path: String): String? {
+        val file = File(path)
+        // Absolute or relative path — check directly
+        if (file.isAbsolute || path.contains(File.separator)) {
+            return if (file.exists() && file.canExecute()) file.canonicalPath else null
+        }
+        // Bare name — search PATH
+        val pathEnv = System.getenv("PATH") ?: return null
+        return pathEnv.split(File.pathSeparator)
+            .asSequence()
+            .map { File(it, path) }
+            .firstOrNull { it.exists() && it.canExecute() }
+            ?.canonicalPath
     }
 
     private fun isYamlFile(file: VirtualFile): Boolean {
