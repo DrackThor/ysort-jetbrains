@@ -9,6 +9,8 @@ import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PathMacroManager
 import com.intellij.openapi.diagnostic.Logger
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
 import com.intellij.openapi.progress.ProgressIndicator
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.progress.Task
@@ -45,22 +47,36 @@ class YsortAction : AnAction() {
         ) {
             override fun run(indicator: ProgressIndicator) {
                 val total = yamlFiles.size
+                var successCount = 0
                 for ((index, file) in yamlFiles.withIndex()) {
                     if (indicator.isCanceled) break
                     indicator.fraction = index.toDouble() / total
                     indicator.text = MyBundle.message("action.progressFile", file.name)
 
-                    runYsort(project, file)
+                    if (runYsort(project, file)) {
+                        successCount++
+                    }
                 }
                 // Refresh files after sorting
                 for (file in yamlFiles) {
                     file.refresh(false, false)
                 }
+                if (successCount > 0) {
+                    val message = if (successCount == 1) {
+                        MyBundle.message("action.success.single", yamlFiles.first().name)
+                    } else {
+                        MyBundle.message("action.success.multiple", successCount)
+                    }
+                    NotificationGroupManager.getInstance()
+                        .getNotificationGroup("ysort")
+                        .createNotification(message, NotificationType.INFORMATION)
+                        .notify(project)
+                }
             }
         })
     }
 
-    private fun runYsort(project: Project, file: VirtualFile) {
+    private fun runYsort(project: Project, file: VirtualFile): Boolean {
         val settings = YsortSettings.getInstance()
         val macroManager = PathMacroManager.getInstance(project)
         val executablePath = macroManager.expandPath(settings.ysortExecutablePath)
@@ -77,7 +93,7 @@ class YsortAction : AnAction() {
                     MyBundle.message("action.error.title")
                 )
             }
-            return
+            return false
         }
 
         val command = mutableListOf(resolvedExecutable, "-i")
@@ -93,7 +109,7 @@ class YsortAction : AnAction() {
 
         command.add(filePath)
 
-        try {
+        return try {
             log.info("Running ysort: ${command.joinToString(" ")}")
             val processBuilder = ProcessBuilder(command)
             processBuilder.redirectErrorStream(true)
@@ -111,6 +127,9 @@ class YsortAction : AnAction() {
                         MyBundle.message("action.error.title")
                     )
                 }
+                false
+            } else {
+                true
             }
         } catch (e: Exception) {
             log.error("Failed to run ysort on ${file.name}", e)
@@ -121,6 +140,7 @@ class YsortAction : AnAction() {
                     MyBundle.message("action.error.title")
                 )
             }
+            false
         }
     }
 

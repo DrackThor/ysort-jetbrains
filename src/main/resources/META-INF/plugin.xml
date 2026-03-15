@@ -16,6 +16,8 @@
                 instance="com.github.drackthor.ysortjetbrains.settings.YsortSettingsConfigurable"
                 id="com.github.drackthor.ysortjetbrains.settings.YsortSettingsConfigurable"
                 displayName="ysort"/>
+        <notificationGroup id="ysort"
+                           displayType="BALLOON"/>
     </extensions>
 
     <actions>
