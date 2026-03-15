@@ -4,25 +4,51 @@
 [![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
-- [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
-- [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
-- [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html?from=IJPluginTemplate).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
-- [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
-
 <!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+A JetBrains IDE plugin for [ysort](https://github.com/DrackThor/ysort) — a YAML key sorting tool.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be extracted by the [Gradle](/build.gradle.kts) during the build process.
+Sort your YAML and Kubernetes manifest files directly from the IDE with a single action. The plugin automatically detects Kubernetes manifests and applies the appropriate sorting flags.
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
+### Prerequisites
+
+**ysort** must be installed separately. Install it using one of these methods:
+
+**Via Go:**
+```bash
+go install github.com/drackthor/ysort@latest
+```
+
+**Using the installer script:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/drackthor/ysort/main/install.sh | sh
+```
+
+**From source:**
+```bash
+git clone https://github.com/drackthor/ysort.git
+cd ysort && go build -o ysort .
+```
+
+### Features
+
+- **Sort with ysort** action available from:
+    - Right-click context menu on `.yml` / `.yaml` files
+    - Actions overlay (Ctrl+Shift+A / Cmd+Shift+A)
+- Automatic **Kubernetes manifest detection** — applies `-k` flag when `apiVersion:` and `kind:` are found at the root level
+- Supports **multiple file selection** — each file is sorted individually
+- Configurable **ysort executable path** and **config file path** with built-in path placeholders (`$USER_HOME$`, `$PROJECT_DIR$`)
+- **Detect from PATH** button to auto-locate the ysort binary
+
+### Configuration
+
+Go to **Settings/Preferences > Tools > ysort** to configure:
+
+| Setting | Description |
+|---------|-------------|
+| ysort executable | Path to the ysort binary. Defaults to `ysort` (uses PATH). |
+| ysort config file | Optional path to a ysort configuration YAML. When set, the `-c` flag is passed to ysort. |
+
+Both fields support the placeholders `$USER_HOME$` and `$PROJECT_DIR$` for portable paths.
 <!-- Plugin description end -->
 
 ## Installation
@@ -49,4 +75,3 @@ To keep everything working, do not remove `<!-- ... -->` sections.
 Plugin based on the [IntelliJ Platform Plugin Template][template].
 
 [template]: https://github.com/JetBrains/intellij-platform-plugin-template
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation

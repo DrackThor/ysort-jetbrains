@@ -9,7 +9,22 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.drackthor.ysortjetbrains.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.drackthor.ysortjetbrains.startup.MyProjectActivity" />
+        <applicationService
+                serviceImplementation="com.github.drackthor.ysortjetbrains.settings.YsortSettings"/>
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.github.drackthor.ysortjetbrains.settings.YsortSettingsConfigurable"
+                id="com.github.drackthor.ysortjetbrains.settings.YsortSettingsConfigurable"
+                displayName="ysort"/>
     </extensions>
+
+    <actions>
+        <action id="com.github.drackthor.ysortjetbrains.actions.YsortAction"
+                class="com.github.drackthor.ysortjetbrains.actions.YsortAction"
+                text="Sort with ysort"
+                description="Sort YAML file keys using ysort">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
