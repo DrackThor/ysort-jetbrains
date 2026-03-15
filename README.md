@@ -4,10 +4,10 @@
 [![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 
-<!-- Plugin description -->
-A JetBrains IDE plugin for [ysort](https://github.com/DrackThor/ysort) — a YAML key sorting tool.
+A JetBrains IDE plugin for [ysort](https://github.com/DrackThor/ysort) - a YAML key sorting tool.
 
-Sort your YAML and Kubernetes manifest files directly from the IDE with a single action. The plugin automatically detects Kubernetes manifests and applies the appropriate sorting flags.
+Sort your YAML and Kubernetes manifest files directly from the IDE with a single action. 
+The plugin automatically detects Kubernetes manifests and applies the appropriate sorting flags.
 
 ### Prerequisites
 

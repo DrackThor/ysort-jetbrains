@@ -1,0 +1,7 @@
+listSortKeys:
+  - path: spec.egress   # dot-separated path from document root to the list
+    key: name          # field inside each list element to sort by
+  - path: spec.ingress
+    key: name
+  - path: spec.process
+    key: name
