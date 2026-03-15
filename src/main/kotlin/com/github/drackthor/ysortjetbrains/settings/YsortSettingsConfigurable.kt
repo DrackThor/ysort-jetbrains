@@ -6,6 +6,7 @@ import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.components.JBLabel
+import com.intellij.util.EnvironmentUtil
 import com.intellij.util.ui.FormBuilder
 import java.io.File
 import javax.swing.JButton
@@ -93,9 +94,8 @@ class YsortSettingsConfigurable : Configurable {
     }
 
     private fun detectYsortPath(): String? {
-        val pathEnv = System.getenv("PATH") ?: return null
-        val separator = File.pathSeparator
-        return pathEnv.split(separator)
+        val pathEnv = EnvironmentUtil.getEnvironmentMap()["PATH"] ?: return null
+        return pathEnv.split(File.pathSeparator)
             .asSequence()
             .map { File(it, "ysort") }
             .firstOrNull { it.exists() && it.canExecute() }

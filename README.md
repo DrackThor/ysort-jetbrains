@@ -14,16 +14,19 @@ Sort your YAML and Kubernetes manifest files directly from the IDE with a single
 **ysort** must be installed separately. Install it using one of these methods:
 
 **Via Go:**
+
 ```bash
 go install github.com/drackthor/ysort@latest
 ```
 
 **Using the installer script:**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/drackthor/ysort/main/install.sh | sh
 ```
 
 **From source:**
+
 ```bash
 git clone https://github.com/drackthor/ysort.git
 cd ysort && go build -o ysort .
@@ -43,9 +46,9 @@ cd ysort && go build -o ysort .
 
 Go to **Settings/Preferences > Tools > ysort** to configure:
 
-| Setting | Description |
-|---------|-------------|
-| ysort executable | Path to the ysort binary. Defaults to `ysort` (uses PATH). |
+| Setting           | Description                                                                              |
+|-------------------|------------------------------------------------------------------------------------------|
+| ysort executable  | Path to the ysort binary. Defaults to `ysort` (uses PATH).                               |
 | ysort config file | Optional path to a ysort configuration YAML. When set, the `-c` flag is passed to ysort. |
 
 Both fields support [IDE path variables](https://www.jetbrains.com/help/idea/absolute-path-variables.html) such as `$PROJECT_DIR$`, `$USER_HOME$`, and any custom variables defined in **Settings > Path Variables**.
@@ -69,7 +72,6 @@ Both fields support [IDE path variables](https://www.jetbrains.com/help/idea/abs
 
   Download the [latest release](https://github.com/DrackThor/ysort-jetbrains/releases/latest) and install it manually using
   <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
-
 
 ## Building from source
 

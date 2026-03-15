@@ -15,6 +15,7 @@ import com.intellij.openapi.progress.Task
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.util.EnvironmentUtil
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -129,8 +130,8 @@ class YsortAction : AnAction() {
         if (file.isAbsolute || path.contains(File.separator)) {
             return if (file.exists() && file.canExecute()) file.canonicalPath else null
         }
-        // Bare name — search PATH
-        val pathEnv = System.getenv("PATH") ?: return null
+        // Bare name — search PATH (use EnvironmentUtil to get the user's shell PATH, not the IDE's minimal process env)
+        val pathEnv = EnvironmentUtil.getEnvironmentMap()["PATH"] ?: return null
         return pathEnv.split(File.pathSeparator)
             .asSequence()
             .map { File(it, path) }
